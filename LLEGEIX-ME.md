@@ -9,13 +9,6 @@ Joc musical per al navegador (mòbil vertical i ordinador), en català. Un apnei
 - **Tres minijocs en lloc de quatre** i sense remix. Els estels i els cinc sentits ja no hi són.
 - **Gràfics nous i sobris:** la silueta i l'aigua de la portada, la llum que creix a mesura que puja, la tipografia Montserrat per a la interfície (com el títol de la portada) i Cormorant Garamond en cursiva per a les paraules de la cançó.
 
-## Canvis de la versió 2.1
-
-- **Es nota que puja:** les partícules de l'aigua baixen més de pressa i s'allarguen segons la velocitat, i les bombolles que deixa queden enrere.
-- **Cada aleta l'empeny:** el cos fa una estrebada amunt i torna a poc a poc. Les aletes s'allarguen i deixen una estela de bombolles. Els genolls ja no es pleguen.
-- **La guia «1 2 ○» surt a dalt** quan el que s'ha de tocar és a dalt (penediments i records), i a baix en les aletes. El «perfecte» surt al costat de la guia.
-- **Anell verd = toca; anell vermell = toca i mantén premut.** El cercle de la guia té el mateix color.
-
 ## Els minijocs
 
 | Minijoc | Quan | Què fas |
@@ -51,9 +44,9 @@ Hi ha 74 senyals: 44 d'aletes, 9 de dir que no i 21 de records. 10 es mantenen p
 
 ## Publicar-lo (substituint la versió 1)
 
-1. Al repositori `Queden3minuts`, **esborra** `fonts/fredoka-*.woff2` i `fonts/OFL-Fredoka.txt` (ja no s'utilitzen).
+1. Al repositori `queden-3-minuts`, **esborra** `fonts/fredoka-*.woff2` i `fonts/OFL-Fredoka.txt` (ja no s'utilitzen).
 2. **Add file → Upload files**: arrossega-hi tot el contingut d'aquesta carpeta, carpetes incloses. **Commit changes**.
-3. Serà a **https://fobdbat.github.io/Queden3minuts/** (si el repositori canvia de nom, canvia `og:image` i `og:url` a l'`index.html`).
+3. Serà a **https://fobdbat.github.io/queden-3-minuts/** (si el repositori té un altre nom, canvia `og:image` i `og:url` a l'`index.html`).
 
 No porta comptador de visites. Els enllaços de Spotify i YouTube són a dalt de `joc.js` (`LINKS`).
 
