@@ -9,31 +9,6 @@ Joc musical per al navegador (mòbil vertical i ordinador), en català. Un apnei
 - **Tres minijocs en lloc de quatre** i sense remix. Els estels i els cinc sentits ja no hi són.
 - **Gràfics nous i sobris:** la silueta i l'aigua de la portada, la llum que creix a mesura que puja, la tipografia Montserrat per a la interfície (com el títol de la portada) i Cormorant Garamond en cursiva per a les paraules de la cançó.
 
-## Canvis de la versió 2.2 (el fons marí)
-
-- **Es veu que puja:** el fons ara té capes que es mouen a velocitats diferents:
-  - parets de roca llunyanes i properes, amb algues que es mouen amb l'aigua;
-  - bancs de peixos;
-  - partícules;
-  - **la corda guia de l'apnea**, amb una marca a cada metre i un rètol cada 5 m (40 m, 35 m…). Substitueix el medidor de profunditat de la dreta.
-- **Moviment de la pujada:** ara va a 67 píxels de món per segon. Segueix la profunditat de la cançó (40 m → 0 m) i cada aleta encertada li dona una empenta. Mai no torna enrere.
-- **Animals que passen lluny, amb una vora de llum:**
-  - una balena a la intro;
-  - una tortuga a la 2a estrofa;
-  - una manta a la 1a tornada;
-  - meduses lluminoses al tram tranquil (1:51–2:05);
-  - una balena a la 2a tornada;
-  - una balena amb la cria als «moments de felicitat»;
-  - una tortuga i una manta a la 3a tornada.
-- **La llum de la superfície:** a partir dels ~14 m es veuen les càustiques (el dibuix de llum de les onades). Els raigs de llum es mouen més a poc a poc, els colors de les profunditats són una mica més clars i hi ha una vinyeta suau a les vores.
-
-## Canvis de la versió 2.1
-
-- **Es nota que puja:** les partícules de l'aigua baixen més de pressa i s'allarguen segons la velocitat, i les bombolles que deixa queden enrere.
-- **Cada aleta l'empeny:** el cos fa una estrebada amunt i torna a poc a poc. Les aletes s'allarguen i deixen una estela de bombolles. Els genolls ja no es pleguen.
-- **La guia «1 2 ○» surt a dalt** quan el que s'ha de tocar és a dalt (penediments i records), i a baix en les aletes. El «perfecte» surt al costat de la guia.
-- **Anell verd = toca; anell vermell = toca i mantén premut.** El cercle de la guia té el mateix color.
-
 ## Els minijocs
 
 | Minijoc | Quan | Què fas |
@@ -69,9 +44,9 @@ Hi ha 74 senyals: 44 d'aletes, 9 de dir que no i 21 de records. 10 es mantenen p
 
 ## Publicar-lo (substituint la versió 1)
 
-1. Al repositori `Queden3minuts`, **esborra** `fonts/fredoka-*.woff2` i `fonts/OFL-Fredoka.txt` (ja no s'utilitzen).
+1. Al repositori `queden-3-minuts`, **esborra** `fonts/fredoka-*.woff2` i `fonts/OFL-Fredoka.txt` (ja no s'utilitzen).
 2. **Add file → Upload files**: arrossega-hi tot el contingut d'aquesta carpeta, carpetes incloses. **Commit changes**.
-3. Serà a **https://fobdbat.github.io/Queden3minuts/** (si el repositori canvia de nom, canvia `og:image` i `og:url` a l'`index.html`).
+3. Serà a **https://fobdbat.github.io/queden-3-minuts/** (si el repositori té un altre nom, canvia `og:image` i `og:url` a l'`index.html`).
 
 No porta comptador de visites. Els enllaços de Spotify i YouTube són a dalt de `joc.js` (`LINKS`).
 
