@@ -13,6 +13,7 @@ C.init({ mp3: 'queden-3-minuts.mp3', bytes: 9497790, refFirst: N.refFirst, key: 
 const WIN = { perf: 0.06, be: 0.125, hold: 0.16 };          // finestres de temps (s)
 const T_ALARM = 14.19, T_UP = 35.06;                         // «Sona una alarma» · «Cap amunt doncs»
 const T_WHITE0 = 271.5, T_WHITE1 = 289.5;                    // la llum creix fins a la pantalla blanca
+const GREEN = '#5fe09d', RED = '#ff6f61', GREEN_INK = '#16834a', RED_INK = '#c7362b';   // anell verd: toca · vermell: mantén
 const PALE = '#eef6f6', WARM = '#f2dfb4', INK = '#0a2238', BODY = '#020a13', COLD = '#c9d8e2';
 const SANS = "'Montserrat', system-ui, sans-serif", SERIF = "'Cormorant Garamond', Georgia, serif";
 const TAU = Math.PI * 2;
@@ -71,7 +72,7 @@ function press(t) {
     if (r.res) continue;
     const d = Math.abs(t - r.t); if (d <= WIN.be && (!best || d < Math.abs(t - best.t))) best = r;
   }
-  if (!best) { G.judge = { s: 'espera: 1, 2…', t: G.t, dim: true }; return; }
+  if (!best) { const cc = curCue(t); G.judge = { s: 'espera: 1, 2…', t: G.t, dim: true, top: !!cc && cc.g !== 'a' }; return; }
   const d = t - best.t; best.d = d;
   judge(best, Math.abs(d) <= WIN.perf ? 'p' : 'b');
   if (best.hold) G.holding = best;
@@ -85,7 +86,7 @@ function release(t) {
 function judge(r, res) {
   r.res = res; r.tj = G.t;
   const s = P.dt ? (r.d >= 0 ? '+' : '') + Math.round(r.d * 1000) + ' ms' : res === 'p' ? 'perfecte' : r.d < 0 ? "una mica d'hora" : 'una mica tard';
-  G.judge = { s, t: G.t };
+  G.judge = { s, t: G.t, top: r.c.g !== 'a' };
   onHit(r);
 }
 function update(now) {
@@ -114,9 +115,9 @@ const FINS = { x: 180, y: 474 };                  // on es tanca l'anell de les 
 function onHit(r) {
   const c = r.c;
   if (c.g === 'a') {
-    G.kick = G.t; G.boost += 1;
+    G.kick = G.t; G.boost = Math.min(1.6, G.boost + 1);
     G.ripples.push({ x: FINS.x, y: FINS.y + 8, t0: G.t, warm: false });
-    for (let i = 0; i < 9; i++) G.bubbles.push(bubble(FINS.x + (G.rng() - 0.5) * 34, FINS.y + 10 + G.rng() * 20, 1.5 + G.rng() * 3.5, G.rng() * 0.15));
+    for (let i = 0; i < 12; i++) G.bubbles.push(bubble(FINS.x + (G.rng() - 0.5) * 40, FINS.y + 14 + G.rng() * 24, 1.5 + G.rng() * 3.5, G.rng() * 0.12, 30 + G.rng() * 40));
   } else if (c.g === 'n' && !c.hold) {
     dissolve(c); G.say = { s: 'no', t: G.t };
   } else if (c.g === 'm' && !c.hold) addLight(c, false);
@@ -124,12 +125,12 @@ function onHit(r) {
 }
 function onHoldDone(r, short) {
   const c = r.c;
-  if (short) G.judge = { s: 'mantén una mica més', t: G.t, dim: true };
+  if (short) G.judge = { s: 'mantén una mica més', t: G.t, dim: true, top: c.g !== 'a' };
   if (c.warm) addLight(c, !short);
   if (c.g === 'n' && !short) G.say = { s: "t'estimo", t: G.t, warm: true };
 }
 function addLight(c, big) { c.kept = G.t; G.lights.push({ c, t0: G.t, big, i: G.lights.length, x0: TGT.x, y0: TGT.y }); }
-function bubble(x, y, r, delay) { return { x, y, r, t0: G.t + (delay || 0), life: 2.2 + G.rng() * 1.6, ph: G.rng() * TAU, vy: -(26 + G.rng() * 30 + r * 4) }; }
+function bubble(x, y, r, delay, vy) { return { x, y, r, t0: G.t + (delay || 0), life: 2.4 + G.rng() * 1.6, ph: G.rng() * TAU, vy: vy != null ? vy : -(14 + G.rng() * 22 + r * 3) }; }
 function dissolve(c) {
   g.font = `600 italic ${WORD_SIZE}px ${SERIF}`;
   const s = c.lab, w = g.measureText(s).width; let x = TGT.x - w / 2;
@@ -170,7 +171,11 @@ function glow(x, y, r, col, a) { const gr = g.createRadialGradient(x, y, 0, x, y
 
 /* ---------------- profunditat i llum ---------------- */
 function depthAt(t) { if (t < T_UP) return 40; return 40 * (1 - Math.pow(clamp((t - T_UP) / (T_WHITE1 - 3 - T_UP), 0, 1), 0.85)); }
-function riseSpeed(t) { return (t < T_UP ? -5 : 16 + 22 * (1 - depthAt(t) / 40)) + G.boost * 55; }
+function riseSpeed(t) {   // px/s: el fons baixa a aquesta velocitat quan ell puja (abans de «Cap amunt», s'enfonsa una mica)
+  if (t < T_UP) return -6 + G.boost * 40;
+  const glide = G.holding && G.holding.c.g === 'a' ? 35 : 0;
+  return 44 + 30 * (1 - depthAt(t) / 40) + glide + G.boost * 95;
+}
 function whiteAmt(t) { return ease((t - T_WHITE0) / (T_WHITE1 - T_WHITE0)); }
 function mixHex(a, b, u) { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16)); return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * u).toString(16).padStart(2, '0')).join(''); }
 function ramp(stops, u) { u = clamp(u, 0, 1) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(u)); return mixHex(stops[i], stops[i + 1], u - i); }
@@ -194,14 +199,15 @@ function drawSea(t) {
   }
   g.restore();
 }
-function drawSnow(t) {   // partícules en suspensió: baixen quan ell puja
+function drawSnow(t) {   // partícules en suspensió en tres capes: baixen (i s'estiren) quan ell puja
   stageT();
-  const top = -OY / S, hh = H / S;
-  for (let i = 0; i < 70; i++) {
-    const layer = 0.4 + (i % 3) * 0.3, x = ((i * 97.31 + Math.sin(t * 0.2 + i) * 6) % 380 + 380) % 380 - 10;
+  const top = -OY / S, hh = H / S, sp = riseSpeed(t);
+  const LAY = [[0.35, 0.8, 0.16], [0.7, 1.3, 0.22], [1.4, 2.3, 0.15]];
+  for (let i = 0; i < 96; i++) {
+    const [layer, sz, al] = LAY[i % 3], x = ((i * 97.31 + Math.sin(t * 0.2 + i) * 6) % 380 + 380) % 380 - 10;
     const y = top + (((i * 131.7 + G.scroll * layer) % hh) + hh) % hh;
-    g.fillStyle = `rgba(200,225,240,${(0.10 + 0.12 * layer).toFixed(3)})`;
-    const s = 0.7 + layer; g.fillRect(x, y, s, s);
+    const len = clamp(Math.max(0, sp) * layer * 0.07, 0, 26);
+    g.fillStyle = `rgba(205,228,242,${al.toFixed(3)})`; g.fillRect(x, y - len, sz, sz + len);
   }
 }
 
@@ -220,14 +226,14 @@ function fin(x, y, ang, len, w0, w1) {
   g.quadraticCurveTo(-w1 * 0.55, len * 0.55, -w0 / 2, -2); g.fill(); g.restore();
 }
 function diverShape(t, pose) {
-  // cames: batuda suau contínua (una mica asimètrica, com a la portada); en una aleta forta, totes dues es plegen i s'estiren
-  const fl = pose.glide ? 0.05 : 0.3, ph = t * 3.4, big = pose.kick;
+  // cames: batuda contínua (les aletes s'alternen); a cada aleta forta, totes dues s'allarguen i s'obren: empenta cap amunt
+  const ph = t * 4.4, k = pose.kick, gl = pose.glide;
   for (const sd of [-1, 1]) {
-    const bend = clamp(fl * (0.5 + 0.5 * Math.sin(ph + (sd > 0 ? Math.PI : 0))) + (sd > 0 ? 0.12 : 0) + big * 0.85, 0, 1.2);
-    const hx = sd * 7.5, hy = 0, kx = sd * (10 + bend * 3), ky = 50 - bend * 5;
-    const fore = Math.cos(bend * 0.95), ax = sd * (11.5 + bend * 2.5), ay = ky + 52 * fore;
-    limb(hx, hy, 14.5, kx, ky, 9.5); limb(kx, ky, 9.5, ax, ay, 5.8);
-    fin(ax, ay - 5, sd * (0.07 + 0.08 * bend), 82 * (0.5 + 0.5 * fore), 8.5, 21);
+    const fl = gl ? 0 : Math.sin(ph + (sd > 0 ? Math.PI : 0)), flex = gl ? 0.02 : 0.08 * (0.5 + 0.5 * fl) + (sd > 0 ? 0.06 : 0);
+    const hx = sd * 7.5, kx = sd * ((gl ? 8 : 10) + flex * 2), ky = 50 - flex * 2;
+    const ax = sd * ((gl ? 7 : 11.5) + flex * 1.5 + k * 1.5), ay = ky + 52 * Math.cos(flex);
+    limb(hx, 0, 14.5, kx, ky, 9.5); limb(kx, ky, 9.5, ax, ay, 5.8);
+    fin(ax, ay - 5, sd * ((gl ? 0.01 : 0.06) + 0.035 * fl + 0.13 * k), 82 * (0.9 + 0.08 * fl) * (1 + 0.24 * k), 8.5, 21 * (1 + 0.12 * k));
   }
   // tors (espatlles caigudes, cintura estreta)
   g.beginPath();
@@ -252,7 +258,7 @@ function diverShape(t, pose) {
   g.beginPath(); g.ellipse(3.5, -111.5, 6, 4, -0.5, 0, TAU); g.fill();   // barbeta
 }
 function drawDiver(t, pose) {
-  const bob = Math.sin(t * 1.25) * 3 - pose.kick * 9 - (pose.glide ? 6 : 0);
+  const bob = Math.sin(t * 1.25) * 2.5 - pose.surge * 20 - (pose.glide ? 8 : 0);
   stageT();
   glow(DIVER.x, DIVER.y - 20, 190, '#4a8fbd', 0.13 + 0.05 * (1 - depthAt(t) / 40));   // claror darrere seu, perquè la silueta es llegeixi
   g.save(); g.translate(DIVER.x, DIVER.y + bob); g.scale(SC, SC);
@@ -342,15 +348,16 @@ function targetOf(c) {
   g.font = `600 italic ${WORD_SIZE}px ${SERIF}`; const w = g.measureText(c.lab || 'no').width;
   return { x: TGT.x, y: TGT.y, rx: w / 2 + 20, ry: 27 };
 }
+function cueCol(c, ui) { const ink = ui.white > 0.45; return c.hold ? (ink ? RED_INK : RED) : (ink ? GREEN_INK : GREEN); }
 function drawRing(c, t, ui) {
   const r = c.resp, T = targetOf(c), END = r.hold ? r.tEnd : r.t;
   if (t < c.ct[0] - 0.05 || t > END + 0.7) return;
-  const col = ui.col, warmCol = ui.white > 0.45 ? INK : c.warm ? WARM : PALE;
+  const col = ui.col, warmCol = cueCol(c, ui);
   const extra = T.ex || 40, pu = cuePulse(c, t);
   if (t < r.t + 0.02 && !r.res) {
     const u = t < c.ct[1] ? 0 : clamp((t - c.ct[1]) / (r.t - c.ct[1]), 0, 1);
-    const a = (t < c.ct[1] ? 0.22 : 0.3 + 0.7 * u) + 0.35 * pu;
-    ring(T.x, T.y, T.rx + extra * (1 - u), T.ry + extra * (1 - u), rgba(col, a), 1.4 + 0.8 * u);
+    const a = (t < c.ct[1] ? 0.35 : 0.45 + 0.55 * u) + 0.35 * pu;
+    ring(T.x, T.y, T.rx + extra * (1 - u), T.ry + extra * (1 - u), rgba(warmCol, a), 1.6 + 1.2 * u);
     return;
   }
   // després del cop
@@ -361,7 +368,7 @@ function drawRing(c, t, ui) {
     const holding = G.holding === r, hu = clamp((t - r.t) / (r.tEnd - r.t), 0, 1), fin = r.done ? clamp((t - r.tEnd) / 0.6, 0, 1) : 0;
     if (r.short) { const u = (t - r.tEnd) / 0.6; if (u < 1) ring(T.x, T.y, T.rx, T.ry, rgba(col, 0.3 * (1 - u)), 1.2); return; }
     const a = 1 - fin;
-    ring(T.x, T.y, T.rx, T.ry, rgba(col, 0.25 * a), 3);
+    ring(T.x, T.y, T.rx, T.ry, rgba(warmCol, 0.28 * a), 3);
     ring(T.x, T.y, T.rx, T.ry, rgba(warmCol, a), 3, -Math.PI / 2, -Math.PI / 2 + TAU * (holding || r.done ? hu : 0.001));
     if (fin > 0) ring(T.x, T.y, T.rx + fin * 30, T.ry + fin * 30, rgba(warmCol, 0.6 * (1 - fin)), 1.5);
     return;
@@ -372,7 +379,7 @@ function drawRow(c, t, ui) {
   const r = c.resp, END = r.hold ? r.tEnd : r.t;
   const a = clamp((t - c.w0) / 0.4, 0, 1) * (1 - clamp((t - END - 0.25) / 0.4, 0, 1));
   if (a <= 0) return;
-  const y = 542, col = ui.col;
+  const y = c.g === 'a' ? 542 : 96, col = ui.col, cc = cueCol(c, ui);
   g.save(); g.globalAlpha = a;
   ['1', '2'].forEach((s, i) => {
     const on = t >= c.ct[i] - 0.02, d = t - c.ct[i], pop = on && d < 0.25 ? 1 - d / 0.25 : 0;
@@ -380,16 +387,16 @@ function drawRow(c, t, ui) {
   });
   const x = 210, hit = ok(r), done = r.res && r.res !== 'skip';
   g.beginPath(); g.arc(x, y, 7.5, 0, TAU);
-  if (hit) { g.fillStyle = rgba(c.warm && ui.white < 0.45 ? WARM : col, 0.95); g.fill(); }
-  else { g.strokeStyle = rgba(col, done ? 0.25 : 0.55 + 0.45 * clamp((t - c.ct[1]) / (r.t - c.ct[1]), 0, 1)); g.lineWidth = 1.5; g.stroke(); }
-  if (r.hold && hit && !r.short) { const hu = clamp((t - r.t) / (r.tEnd - r.t), 0, 1); ring(x, y, 12, 12, rgba(col, 0.9), 1.5, -Math.PI / 2, -Math.PI / 2 + TAU * hu); }
+  if (hit) { g.fillStyle = rgba(cc, 0.95); g.fill(); }
+  else { g.strokeStyle = done ? rgba(col, 0.25) : rgba(cc, 0.6 + 0.4 * clamp((t - c.ct[1]) / (r.t - c.ct[1]), 0, 1)); g.lineWidth = 2; g.stroke(); }
+  if (r.hold && hit && !r.short) { const hu = clamp((t - r.t) / (r.tEnd - r.t), 0, 1); ring(x, y, 12, 12, rgba(cc, 0.9), 1.5, -Math.PI / 2, -Math.PI / 2 + TAU * hu); }
   g.restore();
 }
 function hintFor(c, t) {
   if (!c) return t < 30 ? "Quan l'anell es tanqui, toca la pantalla" : '';
   const r = c.resp;
-  if (r.hold && t > c.ct[1] - 0.05) return G.holding === r ? 'Mantén…' : r.done ? '' : 'Al tercer, toca i mantén premut';
-  if (c.i < 3) return '1, 2… i al tercer, toca';
+  if (r.hold) return G.holding === r ? 'Mantén…' : r.done ? '' : 'Anell vermell: al tercer, toca i mantén premut';
+  if (c.i < 3) return 'Anell verd: 1, 2… i al tercer, toca';
   return { a: '1, 2… i toca: una aleta', n: '1, 2… i toca: digues que no', m: '1, 2… i toca: guarda el record' }[c.g];
 }
 function curCue(t) {   // la senyal que encara espera (o que s'acaba de resoldre)
@@ -410,7 +417,9 @@ function drawCards(t) {
       continue;
     }
     if (d < -0.1 || d > 4.6) continue;
-    const b = clamp(d / 0.7, 0, 1) * (1 - clamp((d - 3.6) / 1, 0, 1));
+    let b = clamp(d / 0.7, 0, 1) * (1 - clamp((d - 3.6) / 1, 0, 1));
+    const nx = CUES.find(c => c.g !== 'a' && c.w0 >= s.t - 0.01);   // deixa lloc a la fila «1 2 ○» de dalt
+    if (nx) b *= 1 - clamp((t - nx.w0 + 0.5) / 0.5, 0, 1);
     text(s.title, 180, 108, 40, rgba(PALE, 0.95 * b), { serif: true, italic: true, w: 600 });
     if (s.sub) text(s.sub, 180, 142, 12.5, rgba(PALE, 0.62 * b), { w: 500 });
   }
@@ -433,14 +442,17 @@ function draw(now) {
   stageT(); drawCards(t);
   // el submarinista
   const holdA = G.holding && G.holding.c.g === 'a';
-  const ku = (t - G.kick) / 0.5, pose = { kick: ku >= 0 && ku < 1 ? Math.sin(ku * Math.PI) : 0, arms: holdA ? 'up' : 'side', glide: holdA };
+  const kd = t - G.kick, ku = kd / 0.45;
+  const surge = kd < 0 ? 0 : kd < 0.16 ? 1 - Math.pow(1 - kd / 0.16, 2) : Math.exp(-(kd - 0.16) * 2.6);
+  const pose = { kick: ku >= 0 && ku < 1 ? Math.sin(ku * Math.PI) : 0, surge, arms: holdA ? 'up' : 'side', glide: holdA };
   drawLights(t, false);
   drawDiver(t, pose);
   drawLights(t, true);
   // bombolles (com les de la portada)
   for (const b of G.bubbles) {
     const d = t - b.t0; if (d < 0) continue; const u = d / b.life; if (u >= 1) { b.dead = true; continue; }
-    const x = b.x + Math.sin(t * 2.6 + b.ph) * 2.5, y = b.y + b.vy * d;
+    b.y += (b.vy + riseSpeed(t)) * fdt;
+    const x = b.x + Math.sin(t * 2.6 + b.ph) * 2.5, y = b.y;
     g.strokeStyle = `rgba(205,235,250,${(0.55 * (1 - u)).toFixed(3)})`; g.lineWidth = 0.9; g.beginPath(); g.arc(x, y, b.r, 0, TAU); g.stroke();
     g.fillStyle = `rgba(255,255,255,${(0.6 * (1 - u)).toFixed(3)})`; g.beginPath(); g.arc(x - b.r * 0.35, y - b.r * 0.35, Math.max(0.5, b.r * 0.28), 0, TAU); g.fill();
   }
@@ -470,7 +482,7 @@ function draw(now) {
     for (const c of CUES) { if (c.w0 > t) break; if (t > c.w1 + 1) continue; drawRing(c, t, ui); if (c.g === 'a') drawAletaLabel(c, t, ui.col); }
     const cur = curCue(t);
     if (cur) drawRow(cur, t, ui);
-    if (G.judge) { const u = (t - G.judge.t) / 0.7; if (u < 1) text(G.judge.s, 180, 566, 12, rgba(ui.col, (G.judge.dim ? 0.55 : 0.9) * (1 - u * u)), { w: 500, track: 0.06 }); }
+    if (G.judge) { const u = (t - G.judge.t) / 0.7; if (u < 1) text(G.judge.s, 180, G.judge.top ? 120 : 566, 12, rgba(ui.col, (G.judge.dim ? 0.55 : 0.9) * (1 - u * u)), { w: 500, track: 0.06 }); }
     const h = hintFor(cur, t); if (h) text(h, 180, 589, 12.5, rgba(ui.col, 0.62), { w: 500 });
     if (t < G.holdUntil) { const n = Math.ceil((G.holdUntil - C.time()) / (beatT(1) - beatT(0))); text(n <= 4 ? String(Math.max(1, n)) : 'Prepara\'t', 180, 205, n <= 4 ? 64 : 30, rgba(ui.col, 0.9), { w: 300 }); }
   }
