@@ -1,70 +1,76 @@
-# Queden 3 minuts (U.P) · el joc
+# Queden 3 minuts (U.P) · el joc — versió 2
 
-Joc de ritme per al navegador a l'estil Rhythm Heaven (mòbil vertical i ordinador), en català. Un submarinista es queda sense aire i puja. Quatre minijocs i un remix final; la llum creix fins que la pantalla es torna blanca del tot, com a la cançó.
+Joc musical per al navegador (mòbil vertical i ordinador), en català. Un apneista es queda sense aire i puja cap a la llum, com a la portada. Té tres minijocs que funcionen igual: «1, 2… i toca». La llum creix fins que la pantalla es torna blanca del tot, com a la cançó.
 
-## Com es juga
+## Què canvia respecte de la versió 1
 
-Tota la pantalla és el botó (a l'ordinador, espai). Primer t'avisen i tu respons al mateix ritme. La música no s'atura mai.
+- **Cap so afegit.** No hi ha bips, xiulets ni campanetes, i tampoc hi ha l'opció «Efectes». L'avís és només visual, i el moment de tocar sempre cau en un atac de la cançó **mesurat sobre l'àudio**, no en un tempo calculat.
+- **Un sol llenguatge:** dos avisos (els números 1 i 2 a la fila de baix) i, al tercer temps, toques. Un anell es tanca just en aquell moment. Si cal mantenir, l'anell s'omple mentre deixes el dit. A sota sempre hi ha escrit què toca fer.
+- **Tres minijocs en lloc de quatre** i sense remix. Els estels i els cinc sentits ja no hi són.
+- **Gràfics nous i sobris:** la silueta i l'aigua de la portada, la llum que creix a mesura que puja, la tipografia Montserrat per a la interfície (com el títol de la portada) i Cormorant Garamond en cursiva per a les paraules de la cançó.
 
-| Minijoc | Quan | Senyal → resposta |
+## Els minijocs
+
+| Minijoc | Quan | Què fas |
 |---|---|---|
-| **Aletes** | Estrofa 1 i les tornades (rellotge «3:00», «2:00») | Bip, bip → aleta al tercer temps. Bips lents → aleta lenta. Tres bips → aleta grossa. A «No té pròrroga aquest partit», el xiulet de l'àrbitre |
-| **Dir que NO** | Estrofa 2 | Cada record arriba dins d'una bombolla i fa la seva proposta en dos temps; al tercer, «NO». El cap amb els diners, l'enfadat, la por (lenta), la tele (ràpida), el «demà», els «sí? sí? sí?» (tres NO seguits) i, al final, «T'estimo» mantenint premut |
-| **Els estels** | Estrofa 3 | L'estel guia fa un ritme d'un compàs; el repeteixes al compàs següent i es dibuixa una constel·lació. A «Els miralls», el reflex fa la crida |
-| **Els cinc sentits** | Estrofa 4 | La cullera (al tercer temps), el nadó (mantenir), les rialles (dos tocs), l'abraçada (lenta), la foto (1, 2, 3… clic) i el petó, que arriba a mig temps |
-| **Remix** | Tornada 3 («1:00») | Tot barrejat; a «Ha de ser ara i aquí», l'aleta final i la llum ho omple tot |
+| **Aletes** | Pràctica a l'estrofa 1 i les tres tornades | A cada toc, una aleta i puja. «Cap amunt», «ara i aquí» i «cap a la llum» es mantenen premuts (planeja amb els braços amunt). A cada tornada hi ha el número de minuts, gran i suau, al fons |
+| **Dir que no** | Estrofa 2 | Baixen els penediments de la lletra («somnis per diners», «dir-ho en calent», «el temps malgastat»…). Toques i es desfan en lletres que pugen com bombolles. L'últim, «t'estimo», neix d'ell i es manté |
+| **Records** | Estrofes 3 i 4 | S'acosten llums càlides amb el nom d'un record («els estels que l'han guiat», «l'olor dels fills», «el primer petó»…). Cada record guardat queda girant al seu voltant fins al final. Es mantenen «l'amor incondicional», «la que dona sentit a tot», «l'olor dels fills» i «abraçades» |
 
-Les dues primeres senyals de cada minijoc mostren «ARA!». Al final surt la nota a l'estil Rhythm Heaven («Torna-hi», «Bé», «Molt bé», «Perfecte») i el percentatge de cada minijoc.
+Hi ha 74 senyals: 44 d'aletes, 9 de dir que no i 21 de records. 10 es mantenen premudes. Al final surt «Ha valgut la pena?», la nota (Torna-hi, Bé, Molt bé, Perfecte) i els records que has guardat.
+
+## Sincronia (com s'ha fet)
+
+- **Mapa de cops** de l'anàlisi anterior: de mitjana 141 BPM, amb el tempo que es mou a la primera meitat.
+- **Atacs mesurats:** he restat la veu aïllada de la mescla per obtenir la base i, a cada cop, he mesurat la força de l'atac i el moment exacte (`eines/accents.py`). A la major part de la cançó, el 1r i el 3r temps de cada compàs són els que més se senten. Per això totes les respostes (i també els dos avisos) cauen en aquests temps. Dins de cada tram, el programa tria el que té l'atac més clar.
+- Els atacs reals arriben uns **12 ms després** del mapa de cops (mesurat en la pujada de l'ona dels 120 cops més forts). El joc fa servir l'atac mesurat de cada resposta.
+- **Trams sense bateria** (intro, 1:51–2:05 i 3:19–3:33): a l'intro no hi ha senyals. Al primer tram tranquil surt el cartell «Records». Al segon només hi ha tres senyals, posades sobre els acords que se senten (força de l'atac entre 0,96 i 1,23; l'atac més fort d'aquell tram en un 1r o 3r temps és 1,23).
+- Totes les 74 respostes cauen en un atac clar de la base: la força mínima és 0,56 i la mitjana 1,10 (la mitjana de tots els cops de la cançó és 0,72).
+- Finestres (a dalt de `joc.js`, `WIN`): perfecte ±60 ms, bé ±125 ms.
 
 ## Fitxers
 
 | Fitxer | Què és |
 |---|---|
 | `index.html` | Pàgina, estils i pantalles |
-| `nucli.js` | Base comuna: rellotge d'àudio, càrrega de l'MP3, sons programats, calibratge, pausa |
+| `nucli.js` | Base comuna: rellotge d'àudio, càrrega de l'MP3, calibratge, pausa |
 | `joc.js` | Els minijocs i els dibuixos |
-| `nivell.js` | Mapa de cops, inici de cada vers i partitura de senyals (generat amb `eines/gen_nivell.py`) |
+| `nivell.js` | Mapa de cops, inici de cada vers i partitura (generat) |
 | `lletra.txt` | La lletra (69 versos) |
-| `queden-3-minuts.mp3` | La cançó (MP3 256 kbps a partir del WAV v9, 9,5 MB) |
+| `queden-3-minuts.mp3` | La cançó (9,5 MB) |
 | `art/portada.jpg`, `og.jpg`, `icona-*.png`, `manifest.webmanifest` | Portada, imatge per compartir, icones |
-| `fonts/` | Fredoka (llicència OFL) |
-| `eines/` | Scripts d'anàlisi i de la partitura (no cal pujar-los, però és bo tenir-los al repositori) |
+| `fonts/` | Montserrat i Cormorant Garamond (llicència OFL) |
+| `eines/` | Anàlisi i partitura: `accents.py`, `gen_nivell.py`, `beatmap.json`, `accents.json`, `linies.json`, `separa_veu.py`, `alinea_lletra.py` |
 
-## Publicar-lo a GitHub Pages
+## Publicar-lo (substituint la versió 1)
 
-1. Crea un repositori **públic** que es digui `queden-3-minuts`.
+1. Al repositori `Queden3minuts`, **esborra** `fonts/fredoka-*.woff2` i `fonts/OFL-Fredoka.txt` (ja no s'utilitzen).
 2. **Add file → Upload files**: arrossega-hi tot el contingut d'aquesta carpeta, carpetes incloses. **Commit changes**.
-3. **Settings → Pages**: *Deploy from a branch*, `main`, `/ (root)`.
-4. Serà a **https://fobdbat.github.io/queden-3-minuts/**. Si el repositori es diu d'una altra manera, canvia `og:image` i `og:url` a l'`index.html`.
+3. Serà a **https://fobdbat.github.io/Queden3minuts/** (si el repositori canvia de nom, canvia `og:image` i `og:url` a l'`index.html`).
 
 No porta comptador de visites. Els enllaços de Spotify i YouTube són a dalt de `joc.js` (`LINKS`).
 
-## Sincronia
-
-- **El tempo no és del tot constant.** De mitjana va a 141 BPM, però a la primera meitat els cops arriben fins a 0,13 s abans que en una graella de 141 exacte (sobretot del 0:30 a l'1:25 i cap als 2:00), i a partir del 2:25 hi encaixen. Per això el joc fa servir un **mapa de cops** mesurat sobre l'àudio (bateria, caixa i xarxets coincideixen) en lloc d'un tempo fix.
-- **Inici dels versos:** veu aïllada (model Kim_Vocal_2) + reconeixement de veu (faster-whisper) alineat amb la lletra. 58 de 69 versos trobats pel reconeixement; els 11 restants, per les pauses de la veu (marge de mig segon). La lletra només es mostra; les senyals del joc van lligades als cops, no als versos.
-- **Calibra el ritme** (pantalla d'inici) per compensar el retard de cada aparell; a la pausa hi ha ±10 ms.
-
 ## Canviar la partitura
 
-Les senyals són a `eines/gen_nivell.py`, una línia per senyal i per compàs (per exemple `aleta(52, 'x')` o `visita(39, 'por', 'slow')`). Després: `python3 eines/gen_nivell.py eines/beatmap.json eines/linies.json lletra.txt nivell.js`.
-
-Finestres de temps (a dalt de `joc.js`, `WIN`): perfecte ±60 ms, bé ±125 ms.
+Les senyals són a `eines/gen_nivell.py`, una línia per senyal: per exemple `line('m', 33, "els estels que l'han guiat")` (record lligat al vers 33) o `chain('a', [51, 52, 53])` (tres aletes seguides). Després, des de la carpeta del joc: `python3 eines/gen_nivell.py nivell.js`. El script s'atura si dues senyals es trepitgen.
 
 ## Proves
 
 - `index.html?demo` — es juga sol (també amb «Mode passeig»).
 - `index.html?t=150` — comença al segon 150.
-- `index.html?dt` — mostra l'error de cada toc en ms.
-- `index.html?demo&rapid=4` — partida sencera sense so, 4 vegades més ràpida.
+- `index.html?dt` — mostra l'error de cada toc en ms en lloc de «perfecte».
+- `index.html?demo&rapid=10` — partida sencera sense so, 10 vegades més ràpida.
 
 ## Què està comprovat i què no
 
-**Comprovat** (Chrome sense pantalla, 390 × 844 i 1280 × 800): partida automàtica sencera fins a la pantalla final (155 de 155 respostes), sense errors de consola; captures de cada personatge i de cada sentit; so real amb l'MP3 (desfasament de descodificació 0 ms), tres tocs de pantalla tàctil i una pulsació mantinguda just als cops, tots «perfectes».
+**Comprovat** (Chrome sense pantalla, 390 × 844, 360 × 640 i 1280 × 720):
+- Partida automàtica sencera fins a la pantalla final: 74 de 74 perfectes, 22 llums guardades (21 records i «t'estimo») i cap error de consola.
+- Captures de cada minijoc, de les tornades, del final blanc i de totes les pantalles.
+- Reproducció real de l'MP3 amb el rellotge d'àudio: 6 segons, sense errors.
 
 **No comprovat — cal que ho miris tu:**
-- Cap mòbil real ni Safari. Els sons de les senyals es programen amb el rellotge d'àudio; si en algun aparell se senten desfasats respecte de la cançó, digues-m'ho.
-- Si les senyals se senten prou per sobre de la cançó (volum dels efectes) i si la dificultat és la bona per a una persona.
-- El mapa de cops de la primera meitat: l'he mesurat, però no l'he escoltat.
+- Cap mòbil real ni Safari.
+- No he escoltat la cançó amb el joc: els atacs els he mesurat, però no sé si «se senten» prou al 1r i al 3r temps en tots els trams, sobretot als dos trams tranquils.
+- Si la dificultat és la bona per a una persona i si l'avís visual s'entén sense cap so.
 
 © EMS – www.europemultimediaservice.com · Cançó: «Queden 3 minuts» © U.P

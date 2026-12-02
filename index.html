@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Queden 3 minuts · U.P — el joc</title>
-<meta name="description" content="Joc de ritme a l'estil Rhythm Heaven amb «Queden 3 minuts» de U.P: aletes, dir que no, estels i els cinc sentits.">
-<meta name="theme-color" content="#06142e">
+<meta name="description" content="Joc musical amb «Queden 3 minuts» de U.P: puja cap a la llum, digues que no als penediments i guarda els records, al ritme de la cançó.">
+<meta name="theme-color" content="#020b16">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Queden 3 minuts · el joc">
 <meta property="og:description" content="Puja cap a la llum al ritme de «Queden 3 minuts» de U.P.">
-<meta property="og:image" content="https://fobdbat.github.io/queden-3-minuts/og.jpg">
-<meta property="og:url" content="https://fobdbat.github.io/queden-3-minuts/">
+<meta property="og:image" content="https://fobdbat.github.io/Queden3minuts/og.jpg">
+<meta property="og:url" content="https://fobdbat.github.io/Queden3minuts/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,61 +21,74 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:block;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:block;src:url(fonts/fredoka-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{--deep:#06142e;--sea:#0d3b6e;--foam:#eaf6ff;--yel:#ffd23f;--org:#ff7a3d;--ink:#0b1630;--dim:#9fb8d6;
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:300;font-display:block;src:url(fonts/montserrat-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:block;src:url(fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:block;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:block;src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2')}
+:root{--abyss:#020b16;--deep:#062243;--sea:#0d3f6b;--pale:#eef6f6;--warm:#f2dfb4;--ink:#0a2238;--dim:rgba(238,246,246,.62);
+  --sans:'Montserrat',system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--deep);color:var(--foam);font-family:'Fredoka',system-ui,sans-serif;font-weight:600;overflow:hidden;
+html,body{margin:0;height:100%;background:var(--abyss);color:var(--pale);font-family:var(--sans);font-weight:500;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #stage{position:fixed;inset:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-button{font-family:inherit;font-weight:600;font-size:21px;color:var(--ink);background:var(--yel);border:3px solid var(--ink);border-radius:16px;
-  padding:11px 22px;cursor:pointer;line-height:1;box-shadow:0 4px 0 var(--ink)}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-button.sec{background:var(--foam)}
-button:disabled{opacity:.6;cursor:default}
-button:focus-visible{outline:3px solid var(--org);outline-offset:3px}
-#btnPause{position:absolute;top:calc(var(--sat) + 10px);right:12px;width:46px;height:46px;padding:0;font-size:20px;z-index:5;border-radius:50%}
-#lyric{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);text-align:center;font-size:20px;line-height:1.15;padding:0 18px;pointer-events:none;z-index:4;
-  color:#fff;text-shadow:0 2px 0 rgba(6,20,46,.8),0 0 8px rgba(6,20,46,.9);transition:opacity .3s}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(var(--sat) + 18px) 20px calc(var(--sab) + 18px);
-  background:rgba(6,20,46,.93);z-index:10;text-align:center;overflow:auto;touch-action:auto}
+button{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.03em;color:var(--ink);background:var(--pale);border:1px solid var(--pale);
+  border-radius:999px;padding:13px 26px;cursor:pointer;line-height:1;transition:background .15s,color .15s}
+button.sec{background:transparent;color:var(--pale);border-color:rgba(238,246,246,.45)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+#btnPause{position:absolute;top:calc(var(--sat) + 12px);right:12px;width:44px;height:44px;padding:0;z-index:5;background:transparent;border:1px solid rgba(238,246,246,.5);
+  background-image:linear-gradient(90deg,transparent 16px,var(--pale) 16px 19px,transparent 19px 23px,var(--pale) 23px 26px,transparent 26px);background-size:42px 14px;background-position:center;background-repeat:no-repeat}
+#lyric{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 16px);text-align:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:24px;line-height:1.15;
+  padding:0 22px;pointer-events:none;z-index:4;color:var(--pale);text-shadow:0 1px 10px rgba(2,11,22,.85);transition:color .6s}
+#lyric.ink{color:var(--ink);text-shadow:none}
+body.ink #btnPause{border-color:rgba(10,34,56,.45);background-image:linear-gradient(90deg,transparent 16px,var(--ink) 16px 19px,transparent 19px 23px,var(--ink) 23px 26px,transparent 26px)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(var(--sat) + 20px) 22px calc(var(--sab) + 20px);
+  background:linear-gradient(180deg,#0d3f6b 0%,#062243 45%,#020b16 100%);z-index:10;text-align:center;overflow:auto;touch-action:auto}
 .ov[hidden]{display:none}
-.ov h1{font-size:34px;margin:0;letter-spacing:.01em}
-.ov p{font-size:19px;margin:0;max-width:30em;line-height:1.25;font-weight:600}
+.ov h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:42px;line-height:1;margin:0}
+.ov p{font-size:15px;line-height:1.5;margin:0;max-width:30em}
 .ov .dim{color:var(--dim)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-#cover{width:min(76vw,44vh,400px);aspect-ratio:1;background:#000 url(art/portada.jpg) center/cover;border-radius:18px;border:3px solid var(--foam);box-shadow:0 6px 0 rgba(0,0,0,.35)}
-label.tg{font-size:18px;display:flex;align-items:center;gap:7px;cursor:pointer}
-label.tg input{width:20px;height:20px;accent-color:var(--yel)}
-#how .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:640px;width:100%}
-#how .g{background:var(--sea);border:3px solid var(--ink);border-radius:16px;padding:10px 12px;text-align:left}
-#how .g b{display:block;font-size:19px;color:var(--yel);margin-bottom:3px}
-#how .g span{font-size:16px;line-height:1.2;display:block}
-#calPad{width:min(80vw,340px);height:160px;border-radius:20px;border:3px solid var(--foam);display:flex;align-items:center;justify-content:center;font-size:24px;touch-action:none}
-#calPad.on{background:var(--yel);color:var(--ink)}
-#calDots{font-size:22px;letter-spacing:4px}
+#cover{width:min(78vw,46vh,420px);aspect-ratio:1;background:#000 url(art/portada.jpg) center/cover;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+label.tg{font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--dim)}
+label.tg input{width:18px;height:18px;accent-color:var(--pale)}
+#how{justify-content:flex-start}
+#how .wrap{max-width:30em;width:100%;text-align:left;display:flex;flex-direction:column;gap:18px;margin:auto 0}
+#how h1{text-align:center}
+#how dl{margin:0;display:grid;gap:14px}
+#how dt{font-family:var(--serif);font-style:italic;font-weight:600;font-size:26px;line-height:1}
+#how dd{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--dim)}
+#how .count{display:flex;justify-content:center;align-items:center;gap:22px;font-size:18px;margin:2px 0}
+#how .count i{display:inline-block;width:16px;height:16px;border:1.5px solid var(--pale);border-radius:50%}
+#how .row{margin-top:6px}
+#calPad{width:min(80vw,340px);height:150px;border-radius:24px;border:1px solid rgba(238,246,246,.5);display:flex;align-items:center;justify-content:center;font-size:17px;touch-action:none}
+#calPad.on{background:var(--pale);color:var(--ink)}
+#calDots{font-size:20px;letter-spacing:4px}
 #end{background:#fff;color:var(--ink)}
-#end .dim{color:#4a6283}
-#end h1{font-size:30px}
-#rank{font-size:56px;line-height:1;color:var(--org);text-shadow:0 3px 0 var(--ink)}
-#games{font-size:18px;line-height:1.5}
-.foot{font-size:16px;color:var(--dim)}
+#end .dim{color:#4b6178}
+#end .ask{font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;color:#4b6178;margin:0}
+#rank{font-family:var(--serif);font-style:italic;font-weight:600;font-size:68px;line-height:1}
+#games{display:flex;flex-direction:column;gap:2px}
+#games p{font-size:15px}
+#end button{background:var(--ink);color:#fff;border-color:var(--ink)}
+#end button.sec{background:transparent;color:var(--ink);border-color:rgba(10,34,56,.35)}
+.foot{font-size:13px;color:var(--dim)}
 .foot a{color:inherit}
-#adj{font-size:18px}
-#adj button{font-size:18px;padding:6px 12px}
+#adj{font-size:14px;color:var(--dim)}
+#adj button{font-size:14px;padding:8px 14px}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="lyric"></div>
-  <button id="btnPause" aria-label="Pausa" hidden>II</button>
+  <button id="btnPause" aria-label="Pausa" hidden></button>
 
   <div class="ov" id="title">
     <div id="cover" role="img" aria-label="Portada de Queden 3 minuts"></div>
-    <p class="dim">Puja cap a la llum, al ritme.</p>
     <button id="btnPlay" disabled>Carregant…</button>
     <div class="row">
       <button id="btnHow" class="sec">Com es juga</button>
@@ -83,23 +96,24 @@ label.tg input{width:20px;height:20px;accent-color:var(--yel)}
     </div>
     <div class="row">
       <label class="tg"><input type="checkbox" id="optAuto"> Mode passeig</label>
-      <label class="tg"><input type="checkbox" id="optFx" checked> Efectes</label>
       <label class="tg"><input type="checkbox" id="optLyr" checked> Lletra</label>
     </div>
     <p class="foot">U.P · «Queden 3 minuts» · joc d'<a href="https://www.europemultimediaservice.com" target="_blank" rel="noopener">EMS</a></p>
   </div>
 
   <div class="ov" id="how" hidden>
-    <h1>Com es juga</h1>
-    <p>Toca la pantalla (o prem espai) quan toca. Primer t'avisen i tu respons al mateix ritme. Escolta: es pot jugar amb els ulls tancats.</p>
-    <div class="games">
-      <div class="g"><b>Aletes</b><span>Bip… bip… i al tercer temps, aleta! Si els bips són lents, l'aleta també.</span></div>
-      <div class="g"><b>Dir que NO</b><span>Cada record et fa una proposta en dos temps. Al tercer, digues «NO». Al final, mantén premut per dir «T'estimo».</span></div>
-      <div class="g"><b>Els estels</b><span>L'estel guia fa un ritme. Al compàs següent, repeteix-lo igual.</span></div>
-      <div class="g"><b>Els cinc sentits</b><span>Cada record té el seu senyal: la cullera, el nadó (mantén), les rialles, la foto (1, 2, 3…) i el petó, que arriba a mig temps.</span></div>
+    <div class="wrap">
+      <h1>Com es juga</h1>
+      <p>Tot el joc va igual: hi ha dos avisos i, al tercer temps, toques la pantalla (o prems l'espai). Un anell es tanca just quan has de tocar.</p>
+      <div class="count" aria-hidden="true"><span>1</span><span>2</span><i></i></div>
+      <p class="dim">No hi ha cap so afegit: el moment de tocar sempre coincideix amb un cop de la cançó. Si l'avís diu «mantén», deixa el dit fins que el cercle s'ompli.</p>
+      <dl>
+        <div><dt>Aletes</dt><dd>A cada toc, una aleta i puges una mica més cap a la llum.</dd></div>
+        <div><dt>Dir que no</dt><dd>Baixen els penediments. Toca per dir-los que no i es desfan. L'últim és «t'estimo»: <span style="white-space:nowrap">mantén-lo</span>.</dd></div>
+        <div><dt>Records</dt><dd>S'acosten llums amb el nom d'un record. Toca per guardar-lo i t'acompanyarà fins a dalt.</dd></div>
+      </dl>
+      <div class="row"><button id="btnHowOk">Som-hi</button></div>
     </div>
-    <p class="dim">La música no s'atura mai. Al final, el remix ho barreja tot.</p>
-    <button id="btnHowOk">Som-hi</button>
   </div>
 
   <div class="ov" id="calib" hidden>
@@ -114,21 +128,18 @@ label.tg input{width:20px;height:20px;accent-color:var(--yel)}
   <div class="ov" id="pause" hidden>
     <h1>Pausa</h1>
     <div class="row"><button id="btnResume">Continua</button><button id="btnRestart" class="sec">Des del principi</button></div>
-    <div class="row">
-      <label class="tg"><input type="checkbox" id="optFx2" checked> Efectes</label>
-      <label class="tg"><input type="checkbox" id="optLyr2" checked> Lletra</label>
-    </div>
+    <div class="row"><label class="tg"><input type="checkbox" id="optLyr2" checked> Lletra</label></div>
     <div class="row" id="adj">Ajust del ritme: <button id="adjM" class="sec">−10</button><span id="adjV">0 ms</span><button id="adjP" class="sec">+10</button></div>
   </div>
 
   <div class="ov" id="end" hidden>
-    <p class="dim">Ha valgut la pena?</p>
+    <p class="ask">Ha valgut la pena?</p>
     <div id="rank">Molt bé</div>
     <p id="endLine"></p>
     <div id="games"></div>
     <div class="row"><button id="btnShare">Comparteix</button><button id="btnAgain" class="sec">Torna a jugar</button></div>
     <div class="row" id="endLinks"></div>
-    <p class="foot" style="color:#4a6283">U.P · «Queden 3 minuts»</p>
+    <p class="foot" style="color:#4b6178">U.P · «Queden 3 minuts»</p>
   </div>
 </div>
 <script src="nucli.js"></script>
